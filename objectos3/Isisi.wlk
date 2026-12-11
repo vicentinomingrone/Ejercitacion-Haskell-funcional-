@@ -1,80 +1,102 @@
-class Empleado {
+class Empleado{
     const habilidades = []
-    var salud  
+    var salud 
+    var rol 
     const subordinados = []
+    
+    
+    method cambioRol(nuevoRol) {
+        rol = nuevoRol
+    }
 
-    method completarMision(mision)
-    method resolverMision()
-    method saludCritica()
+    method esJefe() = subordinados.size() > 0
 
-
-    method esJefe() = subordinados.size() != 0 
-
-   method recibirDanio(cantidad){
-    salud -= cantidad
-}
-
-    method puedeUsarHabilidad(habilidad) =
-    !self.empleadoIncapacitado() &&
-    (
-        habilidades.contains(habilidad) ||
-        subordinados.any({
-            subordinado => subordinado.puedeUsarHabilidad(habilidad)
-        })
-    )
-
-        method cumplirMision(mision){
-            mision.habilidades().all({habilidad => self.puedeUsarHabilidad(habilidad)})
-        }
+    method aprenderHabilidad(habilidad){
+        habilidades.add(habilidad)
+    }
+    method recibirDaño(cantidad){
+        salud -= cantidad
+    }
+    method sobrevivir() = salud > 0 
+    
+    method completarMision(mision) =
+    rol.completarMision(self, mision)
 
     method empleadoIncapacitado() = salud < self.saludCritica()
-}
-
-class Espias inherits Empleado{
-    const saludCritica = 15     
-
-    override method saludCritica() = saludCritica
     
-    override method completarMision(mision){
-    mision.habilidades().filter({habilidad => !habilidades.contains(habilidad)})
-    .forEach({habilidad => habilidades.add(habilidad) })
-}
-}
+    method puedeCumplirMision(mision)= mision.habilidades().all({habilidad => self.puedeUsarHabilidad(habilidad)})
+    
+    method saludCritica()
 
-class Oficinista inherits Empleado{
-    var estrellas = 0 
+    method puedeUsarHabilidad(habilidad) = !self.empleadoIncapacitado() && habilidades.contains(habilidad) || 
+    subordinados.any({subordinado  => subordinado.puedeUsarHabilidad(habilidad)})
 
-    method sobrevive() =  salud > 0 
+    method cumplirMision(mision) {
+    if(self.puedeCumplirMision(mision)){
+        self.recibirDaño(mision.daño())
 
-    override method completarMision(mision){
-        if(self.sobrevive()){
-            estrellas += 1
+        if(self.sobrevivir()){
+            self.completarMision(mision)
         }
     }
-    override method saludCritica() = 40 - 5 * estrellas
+}
 }
 
-class mision{
+class Espias{
     const habilidades = []
-    const peligrosidad 
 
-    method danio() = peligrosidad
-    method habilidades() = habilidades
+    method saludCritica() = 15 
+    method tieneHabilidad(habilidad) =
+    habilidades.contains(habilidad)
+
+    method completarMision(empleado, mision){
+        mision.habilidades().filter({habilidad => !empleado.tieneHabilidad(habilidad)}).forEach({habilidad => empleado.aprenderHabilidad(habilidad)})
+    }
 }
 
-class Equipo{
-    var integrantes = []
+class Oficinista {
+    var estrellas = 0
 
-    method resolverMision()
+    method sumarEstrella(cantidad){
+        estrellas += cantidad
+    }
 
-    method puedeUsarHabilidad(habilidad)=  
-    integrantes.any({
-        integrante => integrante.puedeUsarHabilidad(habilidad)
-    })
-    
+    method totalEstrellas() = estrellas
 
+    method saludCritica() =
+        40 - 5 * self.totalEstrellas()
+
+    method completarMision(empleado, mision){
+        self.sumarEstrella(1)
+
+        if(self.totalEstrellas() >= 3){
+            empleado.cambioRol(new Espias())
+        }
+    }
+}
+
+
+class Equipo {
+    const integrantes = []
+
+    method puedeUsarHabilidad(habilidad) =
+        integrantes.any({integrante => integrante.puedeUsarHabilidad(habilidad)})
+
+    method puedeCumplirMision(mision) =
+        mision.habilidades().all({habilidad => self.puedeUsarHabilidad(habilidad)
+        })
 
     method cumplirMision(mision){
-        mision.habilidades().all({habilidad => self.puedeUsarHabilidad(habilidad)})
+        if(self.puedeCumplirMision(mision)){
+            integrantes.forEach({integrante => integrante.recibirDaño(mision.daño()/3)})
+            integrantes.filter({integrante => integrante.sobrevivir()}).forEach({integrante =>integrante.completarMision(mision)})
         }
+    }
+}
+
+class Mision {
+    const property habilidades = []
+    const peligrosidad
+
+    method daño() = peligrosidad
 }

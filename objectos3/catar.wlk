@@ -38,6 +38,11 @@ class Cocinero{
     method catarPlato(plato) = especialidad.catarPlato(plato)
 
     method cocinar() = especialidad.cocinar()
+    method presenta()
+
+    method participar(torneo) {
+    torneo.recibirPlato(self, self.cocinar())
+}
 }
 
 class Cheff {
@@ -51,6 +56,7 @@ class Cheff {
             return 0
         
     }
+    method cocinar()= new Principal (bonito = true, azucar = 50)
 }
 
 class Pastelero{
@@ -59,6 +65,9 @@ class Pastelero{
     method catarPlato(plato) { 
         return (5* plato.cantidadAzucar()/nivelDeDulzor).min(10) 
     }
+
+    method nivelDeDulzorDeseado() = nivelDeDulzor/50 
+    method cocinar()= new Postre (colores = self.nivelDeDulzorDeseado())
 
 }
 
@@ -73,4 +82,23 @@ class Souchef inherits Cheff{
         return (plato.cantidadCalorias()/100).min(6)
     }
 
+    method cocinar()= new Entrada()
+
+
 }
+
+class Torneo {
+    const catadores = []
+    const participaciones = []
+
+    method agregarCatador(catador) {
+        catadores.add(catador)
+    }
+
+    method recibirPlato(cocinero, plato) {
+        participaciones.add(
+            new Participacion(cocinero = cocinero, plato = plato)
+        )
+    }
+}
+
