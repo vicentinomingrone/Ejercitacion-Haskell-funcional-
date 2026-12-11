@@ -87,18 +87,3 @@ class Souchef inherits Cheff{
 
 }
 
-class Torneo {
-    const catadores = []
-    const participaciones = []
-
-    method agregarCatador(catador) {
-        catadores.add(catador)
-    }
-
-    method recibirPlato(cocinero, plato) {
-        participaciones.add(
-            new Participacion(cocinero = cocinero, plato = plato)
-        )
-    }
-}
-

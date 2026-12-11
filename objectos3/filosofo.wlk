@@ -7,11 +7,12 @@ class Filosofo{
 
 
     method agregarHonorifico(honorifico){
-        if(!honorificos.contanis(honorifico)){
+        if(!honorificos.contains(honorifico)){
             honorificos.add(honorifico)
         }
     }
 
+    method presentarse()= honorificos.join(", ") + ", " + nombre
 
 
     method estaCorrecto() = iluminacion > 1000
@@ -30,26 +31,31 @@ class Filosofo{
     }
     method nivelDeIluminacion() = iluminacion
     method diasVivo() = edad
-    method pasaUnDia(){
-        self.envejecer(1)
+    method cumpleAnios(){
         if(self.diasVivo()%365 == 0){
             self.aumentarIluminacion(10)
         }
     }
     method cumpleSesenta(){
-        if(self.diasVivo() == 2900){
+        if(self.diasVivo() == 21900){
             self.agregarHonorifico("El Sabio")
         }
     }
+
+    method vivirUnDia(){
+    actividades.forEach({actividad => actividad.hacer(self)})
+    self.envejecer(1)
+    self.cumpleAnios()
+    self.cumpleSesenta()
+}
 }
 
 object tomarVino{
 
     method hacer(filosofo){
-        filosofo.aumentarIluminacion(10) 
-        filosofo.agregarHonorifico("El Borracho")
-    } 
-
+        filosofo.disminuirIluminacion(10)
+        filosofo.agregarHonorifico("el borracho")
+    }
 }
 
 class JuntarseAgora {
@@ -91,4 +97,47 @@ class Polo{
 
 class WaterPolo inherits Polo{
     override method dias() = super() * 2 
+}
+
+class Discucion{
+    const argumentos = []
+
+
+}
+
+
+class Argumento{
+    const descripcion
+    const naturaleza
+
+    method esEnriquecedor() = naturaleza.esEnriquecedor(descripcion)
+}
+
+object estoica {
+    method esEnriquecedor(descripcion) = true
+}
+
+object moralista {
+
+    method plabrasDescripcion(descripcion) = descripcion.words().size() 
+
+    method esEnriquecedor(descripcion) = self.plabrasDescripcion(descripcion) >= 10 
+
+}
+
+object esceptica {
+    method esEnriquecedor(descripcion) =
+        descripcion.endsWith("?")
+}
+
+object cinica{
+
+    method esEnriquecedor(descripcion)= 0.randomUpTo(100) < 30 
+
+}
+
+class ArgumentoCombiando{
+    const naturalezas = []
+
+    method esEnriquecedor(descripcion) = naturalezas.all({naturaleza => naturaleza.esEnriquecedor(descripcion)}) 
 }
