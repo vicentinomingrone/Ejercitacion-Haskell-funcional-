@@ -83,7 +83,5 @@ class Souchef inherits Cheff{
     }
 
     method cocinar()= new Entrada()
-
-
 }
 
